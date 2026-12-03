@@ -470,8 +470,14 @@ class HybridPCircuit(AbstractPCircuit[_HybridGateType]):
                         )
                     discrete_dims_dict[site_idx] = gate_dim
 
+                if len(gate.dims) != len(cont_sites):
+                    raise ValueError(
+                        f"{gate.__class__.__name__} dims must align with "
+                        f"continuous sites: expected {len(cont_sites)}, "
+                        f"got {len(gate.dims)}"
+                    )
                 for i, site_idx in enumerate(cont_sites):
-                    gate_dim = gate.dims[i] if i < len(gate.dims) else 1
+                    gate_dim = gate.dims[i]
                     if (
                         site_idx in continuous_dims_dict
                         and continuous_dims_dict[site_idx] != gate_dim

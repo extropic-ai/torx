@@ -1,5 +1,7 @@
 """Tests for hybrid gates and circuit sampling."""
 
+import itertools
+import random
 import unittest
 
 import equinox as eqx
@@ -253,6 +255,19 @@ class TestHybridCircuitSampling(unittest.TestCase):
         self.assertTrue(
             jnp.allclose(result["continuous"][start:stop], jnp.array([3.0]))
         )
+
+    def test_continuous_dims_must_align_with_sites(self):
+        rng = random.Random(0)
+        for n_sites, n_dims in itertools.product(range(1, 5), range(6)):
+            sites = list(range(n_sites))
+            dims = tuple(rng.randint(1, 4) for _ in range(n_dims))
+            gate = GaussianNoiseGate(sites=sites, dims=dims)
+            with self.subTest(sites=sites, dims=dims):
+                if n_sites == n_dims:
+                    self.assertEqual(HybridPCircuit([gate]).continuous_dims, dims)
+                else:
+                    with self.assertRaisesRegex(ValueError, "dims must align"):
+                        HybridPCircuit([gate])
 
     def test_fp32_circuit_samples_under_x64(self):
         # A consistent fp32 circuit sampled under x64 must draw fp32 noise.
